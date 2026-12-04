@@ -562,10 +562,16 @@ ${fullProseHtml}
       const html = $("html-out").value;
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.style.display = "none";
+      const url = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `${slug}.html`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
       $("status").textContent = `Téléchargé : ${slug}.html → à placer dans articles/`;
     });
 
