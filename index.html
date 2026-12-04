@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur d'article | Les Show_Clirien</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0B0F1A;
+      --bg-card: #1A1F2E;
+      --accent-blue: #00D4FF;
+      --accent-pink: #FF2095;
+      --accent-purple: #9B5DE5;
+      --text-white: #FFFFFF;
+      --text-gray: #E8E8E8;
+      --text-muted: #C5C5C5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-primary);
+      color: var(--text-gray);
+      font-family: 'Poppins', sans-serif;
+      padding: 28px 20px;
+      line-height: 1.6;
+    }
+    h1, h2, button {
+      font-family: 'Montserrat', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-white);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 24px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .panel-head h1 { margin: 0; }
+    h1 { font-size: 1.3rem; margin: 0 0 18px; }
+    h2 { font-size: 1rem; margin: 20px 0 8px; color: var(--accent-blue); }
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    input, textarea {
+      width: 100%;
+      background: var(--bg-primary);
+      color: var(--text-white);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+    }
+    input:focus, textarea:focus {
+      outline: 2px solid var(--accent-blue);
+      border-color: transparent;
+    }
+    textarea.body-input { min-height: 180px; resize: vertical; }
+    textarea.code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      min-height: 290px;
+      resize: vertical;
+    }
+    textarea.json-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      min-height: 130px;
+      resize: vertical;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      border: none;
+      border-radius: 50px;
+      padding: 11px 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-sm {
+      padding: 8px 15px;
+      font-size: 0.75rem;
+    }
+    .btn-pink {
+      background: var(--accent-pink);
+      color: var(--text-white);
+    }
+    .btn-blue {
+      background: var(--accent-blue);
+      color: var(--bg-primary);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-white);
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-head">
+        <h1>Nouvel article</h1>
+        <button type="button" class="btn-ghost btn-sm" id="import-btn">Importer .html</button>
+        <input type="file" id="import-file" accept=".html,text/html" hidden />
+      </div>
+
+      <label for="title">Titre *</label>
+      <input id="title" type="text" placeholder="Ex. : Notre premier spectacle" />
+
+      <label for="slug">Slug du fichier (sans .html)</label>
+      <input id="slug" type="text" placeholder="Auto si vide (ex. : notre-premier-spectacle)" />
+      <div class="hint">Fichier généré : <code>articles/&lt;slug&gt;.html</code></div>
+
+      <label for="date">Date</label>
+      <input id="date" type="date" />
+
+      <label for="badge">Texte encart / vignette (sur journal.html)</label>
+      <input id="badge" type="text" placeholder="Ex. : Article 2" />
+
+      <label for="image">Image (chemin depuis la racine du site, ex. : assets/images/equipe.png)</label>
+      <input id="image" type="text" placeholder="Optionnel — ex. : assets/images/equipe.png" />
+
+      <label for="embed">Vidéo YouTube ou contenu externe (URL ou &lt;iframe&gt;)</label>
+      <input id="embed" type="text" placeholder="Ex. : https://youtu.be/ID ou https://www.youtube.com/embed/ID ou &lt;iframe src=...&gt;" />
+      <div class="hint">Convertit automatiquement les liens YouTube en embed ; si un <code>&lt;iframe&gt;</code> est collé, récupère son <code>src</code> en HTTPS.</div>
+
+      <label for="overlay">Badge superposé sur l'embed (optionnel)</label>
+      <input id="overlay" type="text" placeholder="Ex. : Extrait vidéo / Teaser" />
+
+      <label for="excerpt">Résumé court (carte du journal)</label>
+      <input id="excerpt" type="text" placeholder="Une courte accroche affichée sur journal.html..." />
+
+      <label for="content">Contenu de l'article (1 ligne = 1 paragraphe ; ## Titre ; ### Sous-titre)</label>
+      <textarea id="content" class="body-input" placeholder="## Contexte&#10;Premier paragraphe...&#10;&#10;Deuxième paragraphe..."></textarea>
+
+      <div class="btns">
+        <button type="button" class="btn-pink" id="dl-btn">Télécharger .html</button>
+        <button type="button" class="btn-blue" id="copy-html-btn">Copier HTML</button>
+        <button type="button" class="btn-ghost" id="copy-json-btn">Copier entrée JSON</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="panel">
+      <h1>Sortie générée</h1>
+      <h2>1. Code HTML de l'article (modifiable à la main)</h2>
+      <textarea id="html-out" class="code-box"></textarea>
+      <div class="hint">Tu peux modifier le code HTML directement ici avant de télécharger ou copier. Si tu retapes dans les champs à gauche, il sera régénéré.</div>
+
+      <h2>2. Entrée à ajouter dans articles/articles.json</h2>
+      <textarea id="json-out" class="json-box" readonly></textarea>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $("date").value = new Date().toISOString().slice(0, 10);
+
+    function slugify(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "article";
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDateFr(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function toRelFromRoot(path) {
+      if (!path) return "";
+      if (/^https?:\/\//i.test(path)) return path;
+      return "../" + path.replace(/^\.?\//, "");
+    }
+
+    function normalizeEmbedUrl(rawInput) {
+      const trimmed = (rawInput || "").trim();
+      if (!trimmed) return { src: "", isYouTube: false };
+
+      let candidate = trimmed;
+      if (trimmed.toLowerCase().includes("<iframe")) {
+        const srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
+        if (!srcMatch) return { src: "", isYouTube: false };
+        candidate = srcMatch[1].trim();
+      }
+
+      if (!/^https?:\/\//i.test(candidate)) {
+        return { src: "", isYouTube: false };
+      }
+
+      try {
+        const url = new URL(candidate);
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          return { src: "", isYouTube: false };
+        }
+        url.protocol = "https:";
+
+        const host = url.hostname.replace(/^www\./i, "").toLowerCase();
+        if (host === "youtu.be") {
+          const id = url.pathname.split("/").filter(Boolean)[0];
+          if (id) {
+            return { src: `https://www.youtube.com/embed/${encodeURIComponent(id)}`, isYouTube: true };
+          }
+        }
+        if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+          let id = url.searchParams.get("v");
+          if (!id) {
+            const parts = url.pathname.split("/").filter(Boolean);
+            const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+            if (idx !== -1 && parts[idx + 1]) id = parts[idx + 1];
+          }
+          if (id) {
+            return { src: `https://www.youtube.com/embed/${encodeURIComponent(id)}`, isYouTube: true };
+          }
+        }
+
+        return { src: url.toString(), isYouTube: false };
+      } catch (_) {
+        return { src: "", isYouTube: false };
+      }
+    }
+
+    function buildEmbedHtml(rawEmbed, rawOverlay, title) {
+      const { src, isYouTube } = normalizeEmbedUrl(rawEmbed);
+      if (!src) return "";
+
+      const overlayText = (rawOverlay || "").trim();
+      const overlayHtml = overlayText
+        ? `\n                            <span class="article-overlay-badge">${esc(overlayText)}</span>`
+        : "";
+      const extraClass = isYouTube ? "" : " article-embed--tall";
+      const allowAttr = isYouTube
+        ? '\n                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"\n                                referrerpolicy="strict-origin-when-cross-origin"\n                                allowfullscreen'
+        : '\n                                referrerpolicy="no-referrer-when-downgrade"';
+
+      return [
+        `                        <div class="article-embed${extraClass}">${overlayHtml}`,
+        `                            <iframe`,
+        `                                src="${esc(src)}"`,
+        `                                title="${esc(title)}"`,
+        `                                loading="lazy"${allowAttr}>`,
+        `                            </iframe>`,
+        `                        </div>`
+      ].join("\n");
+    }
+
+    function buildContentHtml(raw) {
+      const lines = raw.split(/\r?\n/);
+      const out = [];
+      let buf = [];
+
+      const flush = () => {
+        if (buf.length) {
+          out.push(`                        <p>${esc(buf.join(" ").trim())}</p>`);
+          buf = [];
+        }
+      };
+
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) {
+          flush();
+        } else if (t.startsWith("### ")) {
+          flush();
+          out.push(`                        <h3>${esc(t.slice(4).trim())}</h3>`);
+        } else if (t.startsWith("## ")) {
+          flush();
+          out.push(`                        <h2>${esc(t.slice(3).trim())}</h2>`);
+        } else {
+          buf.push(t);
+        }
+      }
+      flush();
+      return out.join("\n");
+    }
+
+    function proseToEditableText(proseEl) {
+      if (!proseEl) return "";
+      const parts = [];
+      for (const node of proseEl.children) {
+        if (node.classList && node.classList.contains("article-embed")) continue;
+        const tag = node.tagName ? node.tagName.toUpperCase() : "";
+        const txt = (node.textContent || "").trim();
+        if (!txt) continue;
+        if (tag === "H2") parts.push(`## ${txt}`);
+        else if (tag === "H3") parts.push(`### ${txt}`);
+        else if (tag === "P") parts.push(txt);
+      }
+      return parts.join("\n\n");
+    }
+
+    function importHtmlString(rawHtml, fileName) {
+      const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+      const h1Text = (doc.querySelector("h1")?.textContent || "").trim();
+      const titleTag = (doc.querySelector("title")?.textContent || "").split("|")[0].trim();
+      const title = h1Text || titleTag;
+      const baseName = (fileName || "").replace(/\.html?$/i, "");
+      const slug = baseName ? slugify(baseName) : slugify(title);
+
+      const timeEl = doc.querySelector("time.meta-date") || doc.querySelector("time");
+      const isoDate = (timeEl?.getAttribute("datetime") || "").trim().slice(0, 10);
+
+      const heroImg = doc.querySelector("img.article-hero-img");
+      let imageRoot = "";
+      if (heroImg) {
+        const src = (heroImg.getAttribute("src") || "").trim();
+        imageRoot = /^https?:\/\//i.test(src) ? src : src.replace(/^(\.\.\/)+/, "").replace(/^\.\//, "");
+      }
+
+      const bannerEl = doc.querySelector(".article-banner");
+      const badge = (bannerEl?.textContent || "").trim();
+
+      const embedDiv = doc.querySelector(".article-embed");
+      const overlayEl = embedDiv?.querySelector(".article-overlay-badge");
+      const iframeEl = embedDiv?.querySelector("iframe") || doc.querySelector(".article-prose iframe");
+      const overlay = (overlayEl?.textContent || "").trim();
+      const embedSrc = (iframeEl?.getAttribute("src") || "").trim();
+
+      const descMeta = doc.querySelector('meta[name="description"]');
+      const excerpt = (descMeta?.getAttribute("content") || "").trim();
+
+      const proseEl = doc.querySelector(".article-prose");
+      const contentText = proseToEditableText(proseEl);
+
+      $("title").value = title;
+      $("slug").value = slug;
+      if (isoDate) $("date").value = isoDate;
+      $("badge").value = badge;
+      $("image").value = imageRoot;
+      $("embed").value = embedSrc;
+      $("overlay").value = overlay;
+      $("excerpt").value = excerpt;
+      $("content").value = contentText;
+
+      generateAll();
+      if (embedSrc && !proseEl?.querySelector(".article-embed")) {
+        $("html-out").value = rawHtml;
+      }
+      $("status").textContent = `Importé : ${fileName || slug + ".html"}`;
+    }
+
+    function generateAll() {
+      const title = $("title").value.trim() || "Article sans titre";
+      const slug = $("slug").value.trim() ? slugify($("slug").value) : slugify(title);
+      const isoDate = $("date").value;
+      const dateFr = formatDateFr(isoDate);
+      const badge = $("badge").value.trim() || title;
+      const imageRoot = $("image").value.trim();
+      const imageRel = toRelFromRoot(imageRoot);
+      const embedRaw = $("embed").value.trim();
+      const overlayRaw = $("overlay").value.trim();
+      const excerpt = $("excerpt").value.trim();
+      const bodyHtml = buildContentHtml($("content").value);
+      const embedHtml = buildEmbedHtml(embedRaw, overlayRaw, title);
+      const fullProseHtml = [embedHtml, bodyHtml].filter(Boolean).join("\n");
+
+      const heroMedia = imageRel
+        ? `<img src="${esc(imageRel)}" alt="${esc(title)}" class="article-hero-img">`
+        : `<div class="card-media article-banner" role="img" aria-label="${esc(title)}">${esc(badge)}</div>`;
+
+      const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${esc(title)} | Les Show_Clirien</title>
+    <meta name="description" content="${esc(excerpt || title)}">
+    <meta name="theme-color" content="#0B0F1A">
+
+    <link rel="icon" href="../assets/favicon/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/script.js" defer><\/script>
+</head>
+<body>
+
+    <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+    <header>
+        <div class="container header-container">
+            <div class="logo-area">
+                <a href="../index.html" class="logo-link">
+                    <img src="../assets/favicon/favicon.png" alt="">
+                    <div>
+                        <span class="brand-name">Les Show_Clirien</span>
+                        <span class="slogan">Site officiel de l'association Les Show_Clirien</span>
+                    </div>
+                </a>
+            </div>
+
+            <button type="button" class="burger-menu" aria-label="Ouvrir le menu de navigation" aria-expanded="false" aria-controls="main-nav">
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+            </button>
+
+            <nav id="main-nav" aria-label="Navigation principale">
+                <ul>
+                    <li><a href="../index.html" class="nav-link">Accueil</a></li>
+                    <li><a href="../journal.html" class="nav-link" aria-current="page">Le Journal</a></li>
+                    <li><a href="../inscription.html" class="nav-link">Inscription</a></li>
+                    <li><a href="../contact.html" class="nav-link">Contact</a></li>
+                    <li><a href="../don.html" class="nav-link nav-btn-don">Faire un don</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu">
+        <section class="page-title reveal">
+            <div class="container">
+                <p><a href="../journal.html">← Retour au journal</a></p>
+                <h1>${esc(title)}</h1>
+                ${dateFr ? `<p><time class="meta-date" datetime="${esc(isoDate)}">${esc(dateFr)}</time></p>` : ""}
+            </div>
+        </section>
+
+        <section class="reveal">
+            <div class="container">
+                <article class="article-single card">
+                    ${heroMedia}
+                    <div class="card-body article-prose">
+${fullProseHtml}
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="../assets/favicon/favicon.png" alt="">
+                    <p>Association de spectacle vivant</p>
+                </div>
+                <nav class="footer-nav" aria-label="Navigation pied de page">
+                    <h2>Navigation</h2>
+                    <ul>
+                        <li><a href="../index.html">Accueil</a></li>
+                        <li><a href="../journal.html" aria-current="page">Le Journal</a></li>
+                        <li><a href="../inscription.html">Inscription</a></li>
+                        <li><a href="../contact.html">Contact</a></li>
+                        <li><a href="../don.html">Faire un don</a></li>
+                    </ul>
+                </nav>
+                <div class="footer-social">
+                    <h2>Suivez-nous</h2>
+                    <div class="social-links">
+                        <a href="https://www.youtube.com/@LesShowClirien" target="_blank" rel="noopener noreferrer" aria-label="YouTube (nouvelle fenêtre)">YT</a>
+                        <a href="https://www.facebook.com/people/Les-Show-Clirien/61594529327046/" target="_blank" rel="noopener noreferrer" aria-label="Facebook (nouvelle fenêtre)">FB</a>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Les Show_Clirien — Tous droits réservés | Avesnelles / Nord / Hauts-de-France</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
+`;
+
+      const entryObj = {
+        slug,
+        url: `articles/${slug}.html`,
+        title,
+        date: isoDate,
+        dateLabel: dateFr,
+        badge,
+        image: imageRoot,
+        excerpt
+      };
+
+      $("html-out").value = html;
+      $("json-out").value = JSON.stringify(entryObj, null, 2);
+      $("status").textContent = `Prêt : articles/${slug}.html`;
+      return { slug, html, entryObj };
+    }
+
+    ["title", "slug", "date", "badge", "image", "embed", "overlay", "excerpt", "content"].forEach((id) => {
+      $(id).addEventListener("input", generateAll);
+    });
+
+    $("import-btn").addEventListener("click", () => {
+      $("import-file").click();
+    });
+
+    $("import-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importHtmlString(String(reader.result || ""), file.name);
+        e.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    $("dl-btn").addEventListener("click", () => {
+      const slug = $("slug").value.trim() ? slugify($("slug").value) : slugify($("title").value.trim() || "article");
+      const html = $("html-out").value;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${slug}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      $("status").textContent = `Téléchargé : ${slug}.html → à placer dans articles/`;
+    });
+
+    $("copy-html-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("html-out").value);
+      $("status").textContent = "Code HTML copié.";
+    });
+
+    $("copy-json-btn").addEventListener("click", async () => {
+      const { entryObj } = generateAll();
+      await navigator.clipboard.writeText(JSON.stringify(entryObj, null, 2));
+      $("status").textContent = "Objet JSON copié.";
+    });
+
+    generateAll();
+  </script>
+</body>
+</html>
